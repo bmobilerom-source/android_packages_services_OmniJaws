@@ -29,8 +29,11 @@ public class SystemReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(final Context context, Intent intent) {
-        if (!Config.isEnabled(context)) return;
         final String action = intent.getAction();
+        if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
+            bootstrapDefaults(context);
+        }
+        if (!Config.isEnabled(context)) return;
         if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
             if (DEBUG) Log.d(TAG, "boot completed kick alarm");
             WeatherUpdateService.scheduleUpdatePeriodic(context);
@@ -38,6 +41,19 @@ public class SystemReceiver extends BroadcastReceiver {
         } else if (FORCE_UPDATE.equals(action)) {
             if (DEBUG) Log.d(TAG, "force update action received");
             WeatherUpdateService.scheduleUpdateNow(context);
+        }
+    }
+
+    /** OOTB: enable weather service and OpenWeatherMap before the first update. */
+    private static void bootstrapDefaults(Context context) {
+        android.content.SharedPreferences prefs = androidx.preference.PreferenceManager
+                .getDefaultSharedPreferences(context);
+        if (!prefs.contains(Config.PREF_KEY_ENABLE)) {
+            Config.setEnabled(context, true);
+        }
+        if (!prefs.contains(Config.PREF_KEY_PROVIDER)) {
+            prefs.edit().putString(Config.PREF_KEY_PROVIDER, "0").apply();
+            WeatherContentProvider.notifySettingsChanged(context);
         }
     }
 }

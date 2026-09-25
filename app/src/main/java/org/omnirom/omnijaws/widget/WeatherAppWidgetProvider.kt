@@ -26,7 +26,7 @@ import android.widget.RemoteViews
 
 import androidx.preference.PreferenceManager
 
-import com.android.internal.util.crdroid.OmniJawsClient
+import com.android.internal.util.android.OmniJawsClient
 
 import org.omnirom.omnijaws.Config
 import org.omnirom.omnijaws.R
@@ -200,7 +200,7 @@ class WeatherAppWidgetProvider : AppWidgetProvider() {
                 return
             }
 
-            val weatherData = OmniJawsClient.get().weatherInfo
+            val weatherData = OmniJawsClient.get().getWeatherInfo()
             val forecasts = weatherData?.forecasts
 
             initWidget(widget)

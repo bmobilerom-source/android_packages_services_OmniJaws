@@ -52,7 +52,7 @@ public class Config {
         SharedPreferences prefs = PreferenceManager
                 .getDefaultSharedPreferences(context);
 
-        switch (prefs.getString(PREF_KEY_PROVIDER, "1")) {
+        switch (prefs.getString(PREF_KEY_PROVIDER, "0")) {
             case "0":
                 return new OpenWeatherMapProvider(context);
             case "1":
@@ -70,7 +70,7 @@ public class Config {
         SharedPreferences prefs = PreferenceManager
                 .getDefaultSharedPreferences(context);
 
-        String provider = prefs.getString(PREF_KEY_PROVIDER, "1");
+        String provider = prefs.getString(PREF_KEY_PROVIDER, "0");
         switch (provider) {
             case "0":
                 return "OpenWeatherMap";
@@ -173,7 +173,11 @@ public class Config {
         SharedPreferences prefs = PreferenceManager
                 .getDefaultSharedPreferences(context);
 
-        return prefs.getBoolean(PREF_KEY_ENABLE, false);
+        if (!prefs.contains(PREF_KEY_ENABLE)) {
+            setEnabled(context, true);
+            return true;
+        }
+        return prefs.getBoolean(PREF_KEY_ENABLE, true);
     }
 
     public static boolean setEnabled(Context context, boolean value) {
